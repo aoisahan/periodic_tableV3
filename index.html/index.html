@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#00d9ff">
+    <title>Periodic Table - All 118 Elements</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <h1 class="mobile-title">Periodic Table</h1>
+        <button class="theme-btn-mobile" id="themeBtnMobile">🌙</button>
+    </div>
+
+    <!-- Desktop Controls -->
+    <div class="desktop-controls">
+        <button class="theme-btn" id="themeBtn">🌙 Theme</button>
+        <input type="text" id="search" placeholder="🔍 Search elements...">
+    </div>
+
+    <!-- Side Menu (Mobile) -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h2>Menu</h2>
+            <button class="menu-close" id="menuClose">×</button>
+        </div>
+        <div class="menu-content">
+            <button class="menu-item" onclick="showRandom()">🎲 Random Element</button>
+            <button class="menu-item" onclick="openQuiz()">🎯 Start Quiz</button>
+            <button class="menu-item" onclick="openTrends()">📈 View Trends</button>
+            <button class="menu-item" onclick="openTimeline()">⏰ Timeline</button>
+            <button class="menu-item" onclick="toggleCompare()">⚖️ Compare Mode</button>
+            <button class="menu-item" onclick="toggleFavorites()">⭐ Favorites</button>
+            <button class="menu-item" onclick="toggleSound()">🔊 Sound Effects</button>
+            <button class="menu-item" onclick="resetAll()">↻ Reset All</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">PERIODIC TABLE</h1>
+            <p class="subtitle">All 118 Elements • Interactive Explorer</p>
+        </header>
+
+        <!-- Desktop Actions -->
+        <div class="actions desktop-only">
+            <button onclick="showRandom()">🎲 Random</button>
+            <button onclick="openQuiz()">🎯 Quiz</button>
+            <button onclick="openTrends()">📈 Trends</button>
+            <button onclick="openTimeline()">⏰ Timeline</button>
+            <button onclick="toggleCompare()">⚖️ Compare</button>
+            <button onclick="toggleFavorites()">⭐ Favorites</button>
+            <button onclick="toggleSound()" id="soundBtnDesktop">🔊 Sound</button>
+            <button onclick="resetAll()">↻ Reset</button>
+        </div>
+
+        <!-- Categories -->
+        <div class="categories" id="categories"></div>
+
+        <!-- Periodic Table -->
+        <div class="table-wrapper">
+            <div class="table" id="table"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts" id="charts"></div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Created by <strong>Eruin</strong> • 118 Elements • Interactive 3D</p>
+        </footer>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeDetail()">×</button>
+            
+            <div class="detail-header">
+                <div class="big-symbol" id="dSymbol"></div>
+                <h2 id="dName"></h2>
+                <p id="dCategory"></p>
+                <div class="detail-actions">
+                    <button onclick="toggleFav()" id="favBtn">⭐</button>
+                    <button onclick="speak()">🔊</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="3d">3D</button>
+                <button class="tab" data-tab="info">Info</button>
+                <button class="tab" data-tab="calc">Calc</button>
+            </div>
+
+            <div class="tab-content active" id="tab3d">
+                <canvas id="canvas3d"></canvas>
+                <div class="controls">
+                    <button onclick="togglePause()" id="pauseBtn">⏸</button>
+                    <button onclick="changeSpeed()" id="speedBtn">1x</button>
+                    <button onclick="toggleZoom()" id="zoomBtn">100%</button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tabInfo">
+                <div class="info-grid" id="infoGrid"></div>
+                <div class="fact-box" id="factBox"></div>
+            </div>
+
+            <div class="tab-content" id="tabCalc">
+                <div class="calculator">
+                    <label>Number of atoms:</label>
+                    <input type="number" id="atomCount" value="1" min="1">
+                    <div id="calcResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div class="modal" id="compareModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeCompare()">×</button>
+            <h2>⚖️ Compare Elements</h2>
+            <p class="hint">Click 2 elements to compare</p>
+            <div class="compare-grid">
+                <div class="compare-item" id="comp1">
+                    <p>Click Element 1</p>
+                </div>
+                <div class="vs">VS</div>
+                <div class="compare-item" id="comp2">
+                    <p>Click Element 2</p>
+                </div>
+            </div>
+            <div id="compDetails"></div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div class="modal" id="quizModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeQuiz()">×</button>
+            <h2>🎯 Element Quiz</h2>
+            <div class="difficulty">
+                <button class="diff active" data-level="easy">Easy</button>
+                <button class="diff" data-level="medium">Medium</button>
+                <button class="diff" data-level="hard">Hard</button>
+            </div>
+            <div class="quiz-question" id="quizQ"></div>
+            <div class="quiz-opts" id="quizOpts"></div>
+            <div class="quiz-score">
+                <span>Score: <strong id="qScore">0</strong>/10</span>
+                <span>Time: <strong id="qTime">30</strong>s</span>
+            </div>
+            <button class="next-btn" id="qNext" onclick="nextQ()">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Trends Modal -->
+    <div class="modal" id="trendsModal">
+        <div class="modal-content wide">
+            <button class="close-btn" onclick="closeTrends()">×</button>
+            <h2>📈 Periodic Trends</h2>
+            <div class="trend-btns">
+                <button class="trend-btn active" onclick="showTrend('mass')">Mass</button>
+                <button class="trend-btn" onclick="showTrend('reactivity')">Reactivity</button>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="trendCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Modal -->
+    <div class="modal" id="timelineModal">
+        <div class="modal-content wide">
+            <button class="close-btn" onclick="closeTimeline()">×</button>
+            <h2>⏰ Discovery Timeline</h2>
+            <div id="timeline"></div>
+        </div>
+    </div>
+
+    <!-- Favorites Panel -->
+    <div class="favorites-panel" id="favPanel">
+        <div class="fav-header">
+            <h3>⭐ Favorites</h3>
+            <button class="close-btn small" onclick="closeFavorites()">×</button>
+        </div>
+        <div id="favList"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Loading Elements...</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
